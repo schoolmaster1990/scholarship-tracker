@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scholarship Task Tracker | School Master</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700;900&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple:#6B21A8;--purple-l:#9333EA;--purple-d:#4C1D95;--purple-bg:#F5F0FF;
+  --gold:#F59E0B;--gold-l:#FDE68A;
+  --green:#059669;--green-l:#D1FAE5;
+  --red:#DC2626;--red-l:#FEE2E2;
+  --blue:#2563EB;--blue-l:#DBEAFE;
+  --orange:#EA580C;--orange-l:#FFEDD5;
+  --gray-100:#F3F4F6;--gray-200:#E5E7EB;--gray-500:#6B7280;--gray-700:#374151;--gray-900:#111827;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans','Noto Sans Sinhala','Noto Sans Tamil',sans-serif;background:var(--purple-bg);color:var(--gray-900);min-height:100vh;}
+
+/* HEADER */
+.site-header{background:linear-gradient(135deg,var(--purple-d),var(--purple),var(--purple-l));color:#fff;text-align:center;padding:16px 20px 12px;position:relative;overflow:hidden;}
+.site-header h1{font-size:1.9rem;font-weight:900;letter-spacing:2px;position:relative;text-shadow:0 2px 4px rgba(0,0,0,.3);}
+.site-header p{font-size:.7rem;font-style:italic;opacity:.85;margin-top:3px;position:relative;}
+
+/* LANG SELECT */
+#langScreen{min-height:calc(100vh - 110px);display:flex;align-items:center;justify-content:center;padding:20px;}
+.lang-box{background:#fff;border-radius:20px;padding:32px 24px;max-width:360px;width:100%;box-shadow:0 8px 32px rgba(107,33,168,.15);text-align:center;}
+.lang-box h2{font-size:1.1rem;color:var(--purple-d);margin-bottom:6px;}
+.lang-box p{font-size:.82rem;color:var(--gray-500);margin-bottom:22px;}
+.lang-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.lang-btn{border:2px solid var(--gray-200);background:#fff;border-radius:14px;padding:18px 8px;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:90px;}
+.lang-btn:hover{border-color:var(--purple-l);background:var(--purple-bg);}
+.lang-btn .lf{font-size:1.8rem;}
+.lang-btn .ln{font-size:.82rem;font-weight:700;color:var(--gray-700);}
+.lang-btn .ls{font-size:.7rem;color:var(--gray-500);}
+
+/* LOGIN */
+#loginScreen{min-height:calc(100vh - 110px);display:none;align-items:center;justify-content:center;padding:20px;}
+.login-box{background:#fff;border-radius:20px;padding:28px 22px;max-width:360px;width:100%;box-shadow:0 8px 32px rgba(107,33,168,.15);text-align:center;}
+.login-box h2{font-size:1.15rem;color:var(--purple-d);margin-bottom:5px;}
+.login-box p{font-size:.82rem;color:var(--gray-500);margin-bottom:18px;}
+.lf-group{text-align:left;margin-bottom:11px;}
+.lf-group label{font-size:.78rem;font-weight:600;color:var(--gray-700);display:block;margin-bottom:4px;}
+.login-input{width:100%;padding:10px 13px;border:2px solid var(--gray-200);border-radius:10px;font-family:inherit;font-size:.9rem;outline:none;}
+.login-input:focus{border-color:var(--purple);}
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--purple-d),var(--purple-l));color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;margin-top:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:52px;}
+.btn-back{background:none;border:none;color:var(--purple);font-family:inherit;font-size:.82rem;cursor:pointer;margin-bottom:12px;display:flex;align-items:center;gap:4px;}
+
+/* APP */
+#app{display:none;}
+.topbar{background:#fff;padding:11px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(107,33,168,.08);}
+.user-badge{background:var(--purple-bg);border-radius:10px;padding:6px 12px;font-size:.82rem;font-weight:700;color:var(--purple);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.logout-btn{background:none;border:2px solid var(--gray-200);border-radius:8px;padding:8px 14px;font-family:inherit;font-size:.78rem;cursor:pointer;color:var(--gray-700);white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.album-btn{background:linear-gradient(135deg,var(--purple-d),var(--purple-l));color:#fff;border:none;border-radius:8px;padding:8px 14px;font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:40px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 14px;background:linear-gradient(135deg,var(--purple-d),var(--purple));}
+.stat-box{background:rgba(255,255,255,.12);border-radius:12px;padding:11px;text-align:center;color:#fff;}
+.stat-box .snum{font-size:1.5rem;font-weight:900;line-height:1;}
+.stat-box .slbl{font-size:.62rem;opacity:.85;margin-top:2px;}
+.filter-row{display:flex;gap:7px;padding:12px 14px 0;overflow-x:auto;}
+.filter-btn{border:2px solid var(--gray-200);background:#fff;border-radius:50px;padding:10px 16px;font-family:inherit;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--gray-700);white-space:nowrap;flex-shrink:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:42px;}
+.filter-btn.active{background:var(--purple);border-color:var(--purple);color:#fff;}
+.day-list{display:grid;gap:9px;padding:12px 14px 50px;}
+
+/* DAY CARDS */
+.day-card{background:#fff;border-radius:14px;padding:13px 15px;box-shadow:0 1px 6px rgba(0,0,0,.06);border-left:4px solid var(--gray-200);}
+.day-card.st-pending{border-left-color:var(--gray-200);}
+.day-card.st-submitted{border-left-color:var(--gold);}
+.day-card.st-approved{border-left-color:var(--green);}
+.day-card.st-rejected{border-left-color:var(--red);}
+.day-card.st-rest{border-left-color:var(--purple-l);background:var(--purple-bg);}
+.dc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px;}
+.dc-day{font-size:.66rem;color:var(--gray-500);margin-bottom:3px;}
+.dc-subject{font-weight:700;font-size:.92rem;}
+.status-badge{flex-shrink:0;font-size:.68rem;font-weight:700;padding:4px 9px;border-radius:50px;}
+.sb-p{background:var(--gray-100);color:var(--gray-500);}
+.sb-s{background:#FEF3C7;color:#92400E;}
+.sb-a{background:var(--green-l);color:var(--green);}
+.sb-r{background:var(--red-l);color:var(--red);}
+.sb-rest{background:var(--purple-bg);color:var(--purple);}
+.motiv-box{background:linear-gradient(135deg,#F5F0FF,#EDE9FE);border-left:3px solid var(--purple-l);border-radius:7px;padding:6px 11px;font-size:.76rem;color:var(--purple-d);font-style:italic;line-height:1.5;margin:5px 0 3px;}
+.rest-box{background:#FFFBEB;border-left:3px solid var(--gold);border-radius:7px;padding:5px 11px;font-size:.73rem;color:#92400E;margin-bottom:9px;line-height:1.5;}
+
+/* UPLOAD */
+.upload-label{display:block;border:2px dashed var(--gray-200);border-radius:10px;padding:16px 12px;text-align:center;cursor:pointer;transition:all .2s;flex:1;min-width:130px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#fff;font-family:inherit;min-height:70px;}
+.upload-label:hover,.upload-label:active{border-color:var(--purple-l);background:var(--purple-bg);}
+.upload-label.has-img{border-color:var(--green);background:var(--green-l);border-style:solid;}
+.upload-label .ua-icon{font-size:1.4rem;display:block;}
+.upload-label .ua-text{font-size:.72rem;color:var(--gray-500);margin-top:2px;}
+.upload-label.has-img .ua-text{color:var(--green);font-weight:700;}
+.dc-actions{margin-top:7px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.photo-thumb{width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid var(--gray-200);cursor:pointer;flex-shrink:0;}
+.photo-thumb.appr{border-color:var(--green);}
+.photo-thumb.rej{border-color:var(--red);}
+.btn-submit{background:var(--purple);color:#fff;border:none;border-radius:10px;padding:14px 22px;font-family:inherit;font-size:.92rem;font-weight:700;cursor:pointer;flex-shrink:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:48px;}
+.btn-submit:disabled{opacity:.35;cursor:not-allowed;}
+.report-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;align-items:center;}
+.rsent{font-size:.7rem;padding:3px 8px;border-radius:50px;font-weight:700;}
+.rsent.ok{background:var(--green-l);color:var(--green);}
+.rsent.no{background:#FEF3C7;color:#92400E;}
+.btn-rwa{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border:none;border-radius:7px;padding:11px 14px;font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:44px;}
+.btn-rem{background:linear-gradient(135deg,#EA4335,#C5221F);color:#fff;border:none;border-radius:7px;padding:11px 14px;font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:44px;}
+.fb-box{margin-top:7px;border-radius:8px;padding:8px 11px;font-size:.78rem;line-height:1.5;}
+.fb-a{background:var(--green-l);color:var(--green);}
+.fb-r{background:var(--red-l);color:var(--red);}
+
+/* LIGHTBOX */
+#lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:999;align-items:center;justify-content:center;padding:16px;}
+#lb.show{display:flex;}
+#lb img{max-width:100%;max-height:85vh;border-radius:12px;}
+#lb .lbx{position:absolute;top:14px;right:14px;background:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--gray-900);color:#fff;padding:11px 20px;border-radius:50px;font-size:.83rem;font-weight:600;z-index:1000;transition:transform .3s;white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.site-footer{background:var(--purple-d);color:rgba(255,255,255,.75);text-align:center;padding:11px 20px;font-size:.7rem;}
+@media(max-width:480px){.stats-row{grid-template-columns:repeat(2,1fr);}.site-header h1{font-size:1.5rem;}}
+</style>
+</head>
+<body>
+
+<div class="site-header">
+  <h1>School Master</h1>
+  <p><em>A good SCHOOL Is built by a dedicated MASTER who inspires every child to learn with joy....</em></p>
+</div>
+
+<!-- LANGUAGE SELECT -->
+<div id="langScreen">
+  <div class="lang-box">
+    <h2>🌐 භාෂාව තෝරන්න / Select Language / மொழியை தேர்ந்தெடுக்கவும்</h2>
+    <p>ඔබේ භාෂාව තෝරා ඉදිරියට යන්න</p>
+    <div class="lang-btns">
+      <button class="lang-btn" onclick="setLang('si')">
+        <span class="lf">🇱🇰</span>
+        <span class="ln">සිංහල</span>
+        <span class="ls">Sinhala</span>
+      </button>
+      <button class="lang-btn" onclick="setLang('en')">
+        <span class="lf">🇬🇧</span>
+        <span class="ln">English</span>
+        <span class="ls">ඉංග්‍රීසි</span>
+      </button>
+      <button class="lang-btn" onclick="setLang('ta')">
+        <span class="lf">🌺</span>
+        <span class="ln">தமிழ்</span>
+        <span class="ls">Tamil</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <button class="btn-back" onclick="backToLang()">← <span id="lbl_back">ආපසු</span></button>
+    <h2 id="lbl_loginTitle">🎒 ශිෂ්‍යත්ව කාර්ය නිරීක්ෂණය</h2>
+    <p id="lbl_loginSub">විස්තර ඇතුළත් කර ඇතුල් වන්න</p>
+    <div class="lf-group">
+      <label id="lbl_name">👤 සිසුවාගේ නම</label>
+      <input class="login-input" type="text" id="fName" placeholder="...">
+    </div>
+    <div class="lf-group">
+      <label id="lbl_school">🏫 පාසලේ නම</label>
+      <input class="login-input" type="text" id="fSchool" placeholder="...">
+    </div>
+    <div class="lf-group">
+      <label id="lbl_province">🗺️ පළාත</label>
+      <select class="login-input" id="fProvince" onchange="updateDistricts()">
+        <option value="" id="lbl_selProv">-- පළාත --</option>
+      </select>
+    </div>
+    <div class="lf-group">
+      <label id="lbl_district">📍 දිස්ත්‍රික්කය</label>
+      <select class="login-input" id="fDistrict">
+        <option value="" id="lbl_selDist">-- දිස්ත්‍රික්කය --</option>
+      </select>
+    </div>
+    <button class="btn-primary" id="lbl_enter" onclick="doLogin()">ඇතුල් වන්න →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="user-badge" id="userBadge">🎒</div>
+    <div style="display:flex;gap:6px;">
+      <button class="album-btn" onclick="openAlbum()">📕 Album PDF</button>
+      <button class="logout-btn" id="lbl_logout" onclick="doLogout()">ඉවත් වන්න</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="snum" id="stTotal">50</div><div class="slbl" id="lbl_stDays">දින</div></div>
+    <div class="stat-box"><div class="snum" id="stDone">0</div><div class="slbl" id="lbl_stDone">යැව්ව ✓</div></div>
+    <div class="stat-box"><div class="snum" id="stPend">0</div><div class="slbl" id="lbl_stPend">රැඳේ ⏳</div></div>
+    <div class="stat-box"><div class="snum" id="stAppr">0</div><div class="slbl" id="lbl_stAppr">අනුමත ✅</div></div>
+  </div>
+  <div class="filter-row" id="filterRow"></div>
+  <div class="day-list" id="dayList"></div>
+</div>
+
+<div id="lb" onclick="closeLb()"><button class="lbx">✕</button><img id="lbImg" src="" alt=""></div>
+<div class="toast" id="toast"></div>
+<div class="site-footer">All rights reserved by Ranjith Rajapakshe (School Master) 071 7 375 375</div>
+
+<script>
+// ============================================================
+// FIXED CONTACTS
+// ============================================================
+const TEACHER_WA    = '94716903000';
+const TEACHER_EMAIL = 'schoolmaster.lk@gmail.com';
+
+// ============================================================
+// TRANSLATIONS
+// ============================================================
+const T = {
+  si: {
+    back:'ආපසු', loginTitle:'🎒 ශිෂ්‍යත්ව කාර්ය නිරීක්ෂණය',
+    loginSub:'විස්තර ඇතුළත් කර ඇතුල් වන්න',
+    name:'👤 සිසුවාගේ නම', school:'🏫 පාසලේ නම',
+    province:'🗺️ පළාත', district:'📍 දිස්ත්‍රික්කය',
+    selProv:'-- පළාත තෝරන්න --', selDist:'-- දිස්ත්‍රික්කය --',
+    enter:'ඇතුල් වන්න →', logout:'ඉවත් වන්න',
+    stDays:'දින', stDone:'යැව්ව ✓', stPend:'රැඳේ ⏳', stAppr:'අනුමත ✅',
+    fAll:'සියල්ල', fPend:'රැඳෙන', fSub:'යැව්ව', fAppr:'අනුමත', fRej:'නැවත',
+    pending:'⏳ රැඳේ', submitted:'📤 යැව්වා', approved:'✅ අනුමත',
+    rejected:'❌ නැවත', rest:'😌 විවේකය',
+    day:'දිනය', upload:'📷 ඡායාරූප Upload', hasPhoto:'📸 ඡායාරූප ඇත ✓',
+    send:'යවන්න →', waiting:'📤 ගුරුවරිය බලනතෙක් රැඳෙන්න…',
+    reportOk:'✅ Report ගිය', reportNo:'⚠️ Report නොගිය',
+    waResend:'📱 WA නැවත', emResend:'📧 Email නැවත',
+    approved_msg:'✅ සුපිරියි! ගුරුවරිය අනුමත කළා!',
+    restMsg:'🌸 අදට විවේකය — ශ්‍රමය ශ්‍රේෂ්ඨ, විවේකයද ශ්‍රේෂ්ඨ!',
+    waOpen:'📱 WhatsApp open — Send කරන්න!',
+    emOpen:'📧 Email open — Send කරන්න!',
+    noPhoto:'ඡායාරූපය upload කරන්න!',
+    errName:'නම ලියන්න!', errSchool:'පාසල ලියන්න!',
+    errProv:'පළාත තෝරන්න!', errDist:'දිස්ත්‍රික්කය තෝරන්න!',
+    waMsg:(u,sc,di,pv,day,subj,t)=>
+      `📚 *School Master — ශිෂ්‍යත්ව කාර්ය*\n\n🎒 සිසුවා: *${u}*\n🏫 පාසල: *${sc}*\n📍 දිස්ත්‍රික්කය: *${di}* | ${pv}\n📅 දිනය: *${day}*\n📖 විෂය: *${subj}*\n🕐 ${t}\n\n✅ ළමයා ගෙදර වැඩ photo upload කළා!\n— School Master | schoolmaster.lk`,
+    provinces:['බස්නාහිර පළාත','මධ්‍යම පළාත','දකුණු පළාත','උතුරු පළාත','නැගෙනහිර පළාත','වයඹ පළාත','උතුරු මැද පළාත','ඌව පළාත','සබරගමුව පළාත'],
+    districts:{'බස්නාහිර පළාත':['කොළඹ','ගම්පහ','කළුතර'],'මධ්‍යම පළාත':['මහනුවර','මාතලේ','නුවරඑළිය'],'දකුණු පළාත':['ගාල්ල','මාතර','හම්බන්තොට'],'උතුරු පළාත':['යාපනය','කිලිනොච්චිය','මන්නාරම','මුලතිව්','වව්නියාව'],'නැගෙනහිර පළාත':['ත්‍රිකුණාමලය','අම්පාර','මඩකලපුව'],'වයඹ පළාත':['කුරුණෑගල','පුත්තලම'],'උතුරු මැද පළාත':['අනුරාධපුරය','පොළොන්නරුව'],'ඌව පළාත':['බදුල්ල','මොණරාගල'],'සබරගමුව පළාත':['රත්නපුරය','කෑගල්ල']}
+  },
+  en: {
+    back:'Back', loginTitle:'🎒 Scholarship Task Tracker',
+    loginSub:'Enter your details to continue',
+    name:'👤 Student Name', school:'🏫 School Name',
+    province:'🗺️ Province', district:'📍 District',
+    selProv:'-- Select Province --', selDist:'-- Select District --',
+    enter:'Login →', logout:'Logout',
+    stDays:'Days', stDone:'Sent ✓', stPend:'Pending ⏳', stAppr:'Approved ✅',
+    fAll:'All', fPend:'Pending', fSub:'Sent', fAppr:'Approved', fRej:'Redo',
+    pending:'⏳ Pending', submitted:'📤 Submitted', approved:'✅ Approved',
+    rejected:'❌ Redo', rest:'😌 Rest Day',
+    day:'Day', upload:'📷 Upload Photo', hasPhoto:'📸 Photo Ready ✓',
+    send:'Send →', waiting:'📤 Waiting for teacher…',
+    reportOk:'✅ Report Sent', reportNo:'⚠️ Report Not Sent',
+    waResend:'📱 WA Resend', emResend:'📧 Email Resend',
+    approved_msg:'✅ Superb! Teacher approved!',
+    restMsg:'🌸 Rest day — both work and rest are great!',
+    waOpen:'📱 WhatsApp opened — Tap Send!',
+    emOpen:'📧 Email opened — Click Send!',
+    noPhoto:'Please upload a photo first!',
+    errName:'Enter student name!', errSchool:'Enter school name!',
+    errProv:'Select a province!', errDist:'Select a district!',
+    waMsg:(u,sc,di,pv,day,subj,t)=>
+      `📚 *School Master — Scholarship Task*\n\n🎒 Student: *${u}*\n🏫 School: *${sc}*\n📍 District: *${di}* | ${pv}\n📅 Day: *${day}*\n📖 Subject: *${subj}*\n🕐 ${t}\n\n✅ Student completed homework & uploaded photo!\n— School Master | schoolmaster.lk`,
+    provinces:['Western','Central','Southern','Northern','Eastern','North Western','North Central','Uva','Sabaragamuwa'],
+    districts:{'Western':['Colombo','Gampaha','Kalutara'],'Central':['Kandy','Matale','Nuwara Eliya'],'Southern':['Galle','Matara','Hambantota'],'Northern':['Jaffna','Kilinochchi','Mannar','Mullaitivu','Vavuniya'],'Eastern':['Trincomalee','Ampara','Batticaloa'],'North Western':['Kurunegala','Puttalam'],'North Central':['Anuradhapura','Polonnaruwa'],'Uva':['Badulla','Monaragala'],'Sabaragamuwa':['Ratnapura','Kegalle']}
+  },
+  ta: {
+    back:'பின்செல்', loginTitle:'🎒 உதவித்தொகை பணி கண்காணிப்பு',
+    loginSub:'விவரங்களை உள்ளிட்டு தொடரவும்',
+    name:'👤 மாணவர் பெயர்', school:'🏫 பள்ளி பெயர்',
+    province:'🗺️ மாகாணம்', district:'📍 மாவட்டம்',
+    selProv:'-- மாகாணம் தேர்ந்தெடு --', selDist:'-- மாவட்டம் தேர்ந்தெடு --',
+    enter:'உள்நுழை →', logout:'வெளியேறு',
+    stDays:'நாட்கள்', stDone:'அனுப்பியது ✓', stPend:'நிலுவை ⏳', stAppr:'அனுமதி ✅',
+    fAll:'அனைத்தும்', fPend:'நிலுவை', fSub:'அனுப்பியது', fAppr:'அனுமதி', fRej:'மீண்டும்',
+    pending:'⏳ நிலுவை', submitted:'📤 அனுப்பியது', approved:'✅ அனுமதி',
+    rejected:'❌ மீண்டும்', rest:'😌 ஓய்வு நாள்',
+    day:'நாள்', upload:'📷 புகைப்படம் பதிவேற்று', hasPhoto:'📸 புகைப்படம் தயார் ✓',
+    send:'அனுப்பு →', waiting:'📤 ஆசிரியர் பார்க்க காத்திரு…',
+    reportOk:'✅ அறிக்கை சென்றது', reportNo:'⚠️ அறிக்கை செல்லவில்லை',
+    waResend:'📱 WA மீண்டும்', emResend:'📧 Email மீண்டும்',
+    approved_msg:'✅ சுப்பர்! ஆசிரியர் அனுமதித்தார்!',
+    restMsg:'🌸 ஓய்வு நாள் — உழைப்பும் ஓய்வும் சிறந்தது!',
+    waOpen:'📱 WhatsApp திறந்தது — அனுப்பவும்!',
+    emOpen:'📧 Email திறந்தது — அனுப்பவும்!',
+    noPhoto:'முதலில் புகைப்படம் பதிவேற்றவும்!',
+    errName:'மாணவர் பெயரை உள்ளிடவும்!', errSchool:'பள்ளி பெயரை உள்ளிடவும்!',
+    errProv:'மாகாணம் தேர்ந்தெடுக்கவும்!', errDist:'மாவட்டம் தேர்ந்தெடுக்கவும்!',
+    waMsg:(u,sc,di,pv,day,subj,t)=>
+      `📚 *School Master — உதவித்தொகை பணி*\n\n🎒 மாணவர்: *${u}*\n🏫 பள்ளி: *${sc}*\n📍 மாவட்டம்: *${di}* | ${pv}\n📅 நாள்: *${day}*\n📖 பாடம்: *${subj}*\n🕐 ${t}\n\n✅ மாணவர் வீட்டுப்பாடம் முடித்து புகைப்படம் பதிவேற்றினார்!\n— School Master | schoolmaster.lk`,
+    provinces:['மேல் மாகாணம்','மத்திய மாகாணம்','தெற்கு மாகாணம்','வட மாகாணம்','கிழக்கு மாகாணம்','வடமேல் மாகாணம்','வட மத்திய மாகாணம்','ஊவா மாகாணம்','சப்ரகமுவ மாகாணம்'],
+    districts:{'மேல் மாகாணம்':['கொழும்பு','கம்பஹா','களுத்துறை'],'மத்திய மாகாணம்':['கண்டி','மாத்தளை','நுவரெலியா'],'தெற்கு மாகாணம்':['காலி','மாத்தறை','அம்பாந்தோட்டை'],'வட மாகாணம்':['யாழ்ப்பாணம்','கிளிநொச்சி','மன்னார்','முல்லைத்தீவு','வவுனியா'],'கிழக்கு மாகாணம்':['திருகோணமலை','அம்பாறை','மட்டக்களப்பு'],'வடமேல் மாகாணம்':['குருணாகல்','புத்தளம்'],'வட மத்திய மாகாணம்':['அனுராதபுரம்','பொலொன்னறுவை'],'ஊவா மாகாணம்':['பதுளை','மொணராகல'],'சப்ரகமுவ மாகாணம்':['இரத்தினபுரி','கேகாலை']}
+  }
+};
+
+// ============================================================
+// DATA ARRAYS
+// ============================================================
+const PLAN = [
+  // සතිය 1
+  {day:1,  subject:"සිංහල — පිල්ලම්",                          pills:["sinhala"]},
+  {day:2,  subject:"සිංහල — නාම පද වර්ගීකරණය",                 pills:["sinhala"]},
+  {day:3,  subject:"ගණිතය — සංඛ්‍යා සංකල්ප හා රෝම සංඛ්‍යාංක", pills:["math"]},
+  {day:4,  subject:"ඉංග්‍රීසි වචන — 1 කොටස",                   pills:["english"]},
+  {day:5,  subject:"සිංහල — ප්‍රාණවාචී / අප්‍රාණවාචී නාම පද", pills:["sinhala"]},
+  {day:6,  subject:"ගණිතය — ගණක රාමු",                          pills:["math"]},
+  {day:7,  subject:"පළමු ප්‍රශ්න පත්‍ර — 1",                   pills:["test"]},
+
+  // සතිය 2
+  {day:8,  subject:"සිංහල — ස්ත්‍රීලිංග / පුරුෂලිංග නාම පද",  pills:["sinhala"]},
+  {day:9,  subject:"ගණිතය — ආරෝහණ / අවරෝහණ සංඛ්‍යා රටා",      pills:["math"]},
+  {day:10, subject:"දෙමළ වචන — 1 කොටස",                        pills:["tamil"]},
+  {day:11, subject:"සිංහල — ඒකවචන / බහුවචන නාම පද",            pills:["sinhala"]},
+  {day:12, subject:"ගණිතය — කුඩා ම සංඛ්‍යාව / විශාල ම සංඛ්‍යාව", pills:["math"]},
+  {day:13, subject:"ඉංග්‍රීසි වචන — 2 කොටස",                   pills:["english"]},
+  {day:14, subject:"පළමු ප්‍රශ්න පත්‍ර — 2",                   pills:["test"]},
+
+  // සතිය 3
+  {day:15, subject:"සිංහල — උක්ත / අනුක්ත නාම පද",             pills:["sinhala"]},
+  {day:16, subject:"ගණිතය — ස්ථානීය අගය / නිරූපිත අගය",        pills:["math"]},
+  {day:17, subject:"දෙමළ වචන — 2 කොටස",                        pills:["tamil"]},
+  {day:18, subject:"සිංහල — ක්‍රියා පද වර්ගීකරණය",             pills:["sinhala"]},
+  {day:19, subject:"ගණිතය — සංඛ්‍යා රටා",                      pills:["math"]},
+  {day:20, subject:"ඉංග්‍රීසි වචන — 3 කොටස",                   pills:["english"]},
+  {day:21, subject:"පළමු ප්‍රශ්න පත්‍ර — 3",                   pills:["test"]},
+
+  // සතිය 4
+  {day:22, subject:"සිංහල — වාක්‍යයේ උක්තය / කර්මය / ක්‍රියාව", pills:["sinhala"]},
+  {day:23, subject:"ගණිතය — භාග හා දශම",                       pills:["math"]},
+  {day:24, subject:"දෙමළ වචන — 3 කොටස",                        pills:["tamil"]},
+  {day:25, subject:"සිංහල — උක්ත ආඛ්‍යාත සම්බන්ධය",            pills:["sinhala"]},
+  {day:26, subject:"ගණිතය — පරිමාව හා ධාරිතාව",                pills:["math"]},
+  {day:27, subject:"ඉංග්‍රීසි වචන — 4 කොටස",                   pills:["english"]},
+  {day:28, subject:"පළමු ප්‍රශ්න පත්‍ර — 4",                   pills:["test"]},
+
+  // සතිය 5
+  {day:29, subject:"සිංහල — අතීත / වර්තමාන කාලයට හරවා ලිවීම", pills:["sinhala"]},
+  {day:30, subject:"ගණිතය — කාලය",                             pills:["math"]},
+  {day:31, subject:"දෙමළ වචන — 4 කොටස",                        pills:["tamil"]},
+  {day:32, subject:"සිංහල — අක්ෂර වින්‍යාසය",                  pills:["sinhala"]},
+  {day:33, subject:"ගණිතය — එකතු කිරීම ආශ්‍රිත ගැටලු",        pills:["math"]},
+  {day:34, subject:"සිංහල — විරාම ලකුණු",                      pills:["sinhala"]},
+  {day:35, subject:"පළමු ප්‍රශ්න පත්‍ර — 5",                   pills:["test"]},
+
+  // සතිය 6
+  {day:36, subject:"සිංහල — තේරවිලි හා උපමා",                  pills:["sinhala"]},
+  {day:37, subject:"ගණිතය — අඩු කිරීම ආශ්‍රිත ගැටලු",         pills:["math"]},
+  {day:38, subject:"සිංහල — ලිඛිත භාෂාවට හරවා ලිවීම",          pills:["sinhala"]},
+  {day:39, subject:"ගණිතය — ගුණ කිරීම ආශ්‍රිත ගැටලු",         pills:["math"]},
+  {day:40, subject:"සිංහල — ආප්තෝපදේශ",                        pills:["sinhala"]},
+  {day:41, subject:"ගණිතය — බෙදීම ආශ්‍රිත ගැටලු",             pills:["math"]},
+  {day:42, subject:"සිංහල — සමානාර්ථ / විරුද්ධාර්ථ / යුගල පද", pills:["sinhala"]},
+
+  // සතිය 7 — Final
+  {day:43, subject:"ගණිතය — බර",                               pills:["math"]},
+  {day:44, subject:"සිංහල — ප්‍රස්තාව පිරුළු",                 pills:["sinhala"]},
+  {day:45, subject:"ගණිතය — දිග හා දුර",                         pills:["math"]},
+  {day:46, subject:"සිංහල — රූඪි / ඉඟි වැකි",                    pills:["sinhala"]},
+  {day:47, subject:"ගණිතය — මුදල් හා ගනුදෙනු",                   pills:["math"]},
+  {day:48, subject:"සිංහල — ප්‍රායෝගික ලේඛන",                    pills:["sinhala"]},
+  {day:49, subject:"ගණිතය — ගණිත කර්ම සම්මිශ්‍ර ගැටලු / දත්ත / ඝන වස්තු / සමමිතිය", pills:["math","revision"]},
+  {day:50, subject:"සිංහල — නිර්මාණාත්මක වැකි + 🌟 ශිෂ්‍යත්ව ජය!", pills:["sinhala","test"]}
+];
+
+const MOTIVATIONS = [
+  "ශිෂ්‍යත්වය දුෂ්කරයි — නමුත් ඔබ ඊටත් වඩා ශක්තිමත්!",
+  "අදගේ වෙහෙස හෙට ජයග්‍රහණය බවට පත්වේ.",
+  "එක් පියවරක් ගන්නෙකු ගමනාන්තයට ළඟා වේ.",
+  "ඔබ දරන ශ්‍රමය ඔබේ දෙමාපියන්ට ශ්‍රේෂ්ඨ තෑග්ගකි.",
+  "බාධා ජය ගන්නවාට ඔබ උපන්නේ!",
+  "සෑම දිනකම ඉගෙනීම ඔබව ඉලක්කයට ලංකරයි.",
+  "සුපිරියි! ඔබ ඉදිරියට යයි — නවතන්නේ නැත!",
+  "දැනුම ලැබෙන්නේ ශ්‍රමයෙන් — ශ්‍රමය ලැබෙන්නේ ඔබෙන්!",
+  "ලකුණු 180+ ඔබේ ඇතුළේ ඇත — ශ්‍රමය එය එළියට ගනී!",
+  "කිසිදා 'බෑ' කියා නොකියන්න — 'ගන්නම්!' කියන්න.",
+  "ඔබේ ගුරුවරිය ඔබ ගැන විශ්වාස කරයි — ඔබත් ඔබ ගැන!",
+  "හෙට ලොකු ජය ගන්නා ළමයා අදත් ඉගෙනගනී.",
+  "ප්‍රශ්නය දුෂ්කර නම් ඔබ ශ්‍රේෂ්ඨ ශිෂ්‍යයෙකු!",
+  "ශිෂ්‍යත්ව ශූරයෝ ඉගෙනීම නොනවතිති!",
+  "ඔබේ ස්වප්නය ඔබ ළඟ — ශ්‍රමය ගෙදර ගෙනේ!",
+  "නිදිමැලි නොවී දිනන ළමයා ඔබ!",
+  "ඔබ ඉගෙනෙන හැම දෙයකම අනාගත ජය ගැබ්ව ඇත.",
+  "ශ්‍රේෂ්ඨ ශිෂ්‍යයෙකු ලෙස ඔබ ජය ගන්නවා!",
+  "ශ්‍රමය + නිරන්තරය = ශිෂ්‍යත්ව ජය!",
+  "ඔබේ ඉගෙනීම ඔබේ රටේ අනාගතය ගොඩනගයි!",
+  "අනිත් ළමයි සෙල්ලම් කරන විට ඔබ ඉගෙනගනී — ශ්‍රේෂ්ඨයි!",
+  "ගුරුතුමිය ඔබ දෙස ආඩම්බරයෙන් බලා ඉන්නවා!",
+  "ශිෂ්‍යත්ව ජය ලැබෙන්නේ ශ්‍රමය කරන ළමුන්ටයි — ඔබටයි!",
+  "දිනකට ඉගෙනීමෙන් දින 50 කින් ශූරයෙකු!",
+  "ඔබේ දෙමාපියන් ඔබ ගැන ආඩම්බර වෙනවා!",
+  "ඉගෙනීම ලොකු — ශ්‍රමය ලොකු — ජය ලොකු!",
+  "ශ්‍රේෂ්ඨ ශිෂ්‍යයා ශ්‍රේෂ්ඨ ජීවිතයක් ගෙවයි!",
+  "ඔබ ළඟ ශ්‍රේෂ්ඨ හදවතකි — ශ්‍රේෂ්ඨ ශිෂ්‍යයෙකු!",
+  "ශිෂ්‍යත්ව ශූරයා ඔබ — ඉදිරියට!",
+  "ශ්‍රමය ශූරයා ගොඩනගයි — ඔබ ශ්‍රමය කරයි!",
+  "ශිෂ්‍යත්ව ජය ළඟ ළඟ — ශ්‍රමය ලොකු කරන්න!",
+  "ඔබ ජය ගන්නේ කෙදිනකවත් — ඒ දිනය ළඟ!",
+  "ශ්‍රේෂ්ඨ ළමයෙකු ශ්‍රේෂ්ඨ ශ්‍රමයකින් ශ්‍රේෂ්ඨ ජය ගනී!",
+  "ශිෂ්‍යත්ව ශූරයා ළමා කාලයේ ශ්‍රේෂ්ඨ ශිෂ්‍යයා!",
+  "ඔබ ඉගෙනීම ලොකු — ජය ලොකු — ශ්‍රේෂ්ඨ!",
+  "ශ්‍රේෂ්ඨ ශිෂ්‍යයා ශ්‍රේෂ්ඨ ශිෂ්‍යත්ව ශූරයා!",
+  "ශිෂ්‍යත්ව ජය ශ්‍රේෂ්ඨ — ඔබ ශ්‍රේෂ්ඨ!",
+  "ශ්‍රේෂ්ඨ ශිෂ්‍යයා ශ්‍රේෂ්ඨ ජය ශ්‍රේෂ්ඨ ජීවිතය!",
+  "ශ්‍රේෂ්ඨ ශ්‍රමය ශ්‍රේෂ්ඨ ශිෂ්‍යයා — ශ්‍රේෂ්ඨ ජය!",
+  "ශිෂ්‍යත්ව ශූරයා ශ්‍රේෂ්ඨ ශ්‍රමය — ශ්‍රේෂ්ඨ ජය!",
+  "ශ්‍රේෂ්ඨ ශිෂ්‍යයා ශ්‍රේෂ්ඨ ජීවිතයකට — ශ්‍රේෂ්ඨ ජය!",
+  "ශිෂ්‍යත්ව ශූරයා ශ්‍රේෂ්ඨ ලෙස ශ්‍රමය කළ — ශ්‍රේෂ්ඨ ජය!",
+  "දිනය 43 — ශ්‍රේෂ්ඨ ශිෂ්‍යයා — ශ්‍රේෂ්ඨ ජය ළඟ!",
+  "ශිෂ්‍යත්ව ශූරයා — ශ්‍රේෂ්ඨ ශ්‍රමය — ශ්‍රේෂ්ඨ ජය!",
+  "ශ්‍රේෂ්ඨ ශිෂ්‍යයා — ශ්‍රේෂ්ඨ — ශ්‍රේෂ්ඨ ජය!",
+  "ශිෂ්‍යත්ව ශූරයා — ශ්‍රේෂ්ඨ — ශ්‍රේෂ්ඨ ජය ළඟ!",
+  "ශ්‍රේෂ්ඨ ශිෂ්‍යයා — ශ්‍රේෂ්ඨ — ශ්‍රේෂ්ඨ ජය!",
+  "ශිෂ්‍යත්ව ශූරයා — ශ්‍රේෂ්ඨ ශ්‍රමය — ශ්‍රේෂ්ඨ ජය!",
+  "දිනය 49 — ශ්‍රේෂ්ඨ ශිෂ්‍යයා — ශ්‍රේෂ්ඨ ජය ළඟ!",
+  "සුපිරියි! ශිෂ්‍යත්ව ශූරයා ඔබ — ශ්‍රේෂ්ඨ ජය ළඟ!"
+];
+
+const REST_TIPS = [
+  "ඉගෙනීමෙන් පසු විනාඩි 10ක් ඇවිදින්න — ශරීරයට හොඳයි!",
+  "වතුර වීදුරුවක් බොන්න — මොළයට ජලය ඕනෑ!",
+  "ඇස් වසා විනාඩි 5ක් ගැඹුරු හුස්ම ගන්න.",
+  "දෙමාපියන් සමඟ විනාඩි 5ක් කතා කරන්න.",
+  "දෙකක් ඇදලා ශරීරය stretch කරන්න.",
+  "ඇස් screen ෙකන් ඈත් කර ගස් / අහස දෙස බලන්න.",
+  "ප්‍රිය ස්වල්ප කෑමකින් ශක්තිය ලබා ගන්න!",
+  "විනාඩි 5ක් ප්‍රිය ගීතයක් අහන්න.",
+  "ලිහිල් ව ඇඳේ ටිකක් ඇදී ශරීරය relax කරන්න.",
+  "ගෙවත්ත වටේ ස්වල්ප ඇවිදීමෙන් ශරීරය ජවමත් කරන්න.",
+  "සීතල ජලයෙන් මුහුණ සෝදා ගන්න — refreshed!",
+  "ළමා ක්‍රීඩාවක් විනාඩි 5ක් — brain reset!",
+  "ගෙදර ළඟ සිටිනා කෙනෙකු සමඟ සිනාසෙන්න!",
+  "ඇස් වසා ශිෂ්‍යත්ව ජය දිනය සිතෙහි නිරූපනය කරන්න.",
+  "ලිහිල් ව සිනාසෙමින් 'සුපිරියි!' කියන්න!",
+  "ගෙදර ළඟ ඇවිද ජලය බොන්න.",
+  "ස්වල්ප ඵලක් / රොටි කෑමකින් ශක්තිය ලබා ගන්න.",
+  "ඇස් වසා ස්වභාව ශබ්ද — කෙවිලි, ගංගා — සිතින් රස විඳිනිනි.",
+  "විනාඩි 10ක ලිහිල් නිදා ගැනීම — power nap!",
+  "ශිෂ්‍යත්ව ජය ලැබූ ශිෂ්‍යයෙකුගේ කතාවක් කෙටියෙන් කියවන්න.",
+  "ඉගෙනීමෙන් පසු ගීතයක් හෝ කතාවක් රස විඳිනිනි.",
+  "දෙමාපියන්ට 'ඉගෙනීම ඉවරයි' සිනාසෙමින් කියන්න!",
+  "ඇස් 10 වරක් ක්ලිප් කර ඇස් ලිහිල් කරන්න.",
+  "විනාඩි 5ක් ගෙවත්ත / ජනේලය ළඟ හිරු ශෝභාව විඳිනිනි.",
+  "ජලය + ස්වල්ප ළදරු රොටි — ශරීරය හා මනස ශක්තිමත්!",
+  "ලිහිල් ව හිස ගෙඩිය රවට් කරන්න — neck stretch!",
+  "ඇස් screen ෙකන් ඈත් ව deep breath 5ක් ගන්න.",
+  "ශ්‍රේෂ්ඨ ශිෂ්‍යයෙකු ලෙස rest ද ශ්‍රේෂ්ඨ ව ලබන්න!",
+  "විනාඩි 10ක ලිහිල් ඇවිදීම — ශරීරය හා මනස refresh!",
+  "ගෙදර ළඟ කෙනෙකු සමඟ ලිහිල් ව කතා කරන්න.",
+  "ශරීරය ශ්‍රේෂ්ඨ — rest ශ්‍රේෂ්ඨ — ජලය බොන්න!",
+  "ඇස් screen ෙකන් ඈත් — ස්වභාව ශෝභාව දෙස බලන්න.",
+  "විනාඩි 5ක් ජලය බොමින් ලිහිල් ව ඇවිදින්න.",
+  "ශ්‍රේෂ්ඨ rest ශ්‍රේෂ්ඨ ශිෂ්‍යයා ශ්‍රේෂ්ඨ ජය!",
+  "ශිෂ්‍යත්ව ශූරයා rest ශ්‍රේෂ්ඨ ව ලබයි!",
+  "ඇස් 5 වතාවක් දුරස් හා ළඟ ස්ථානයකට යොමු කරන්න.",
+  "විනාඩි 10ක ලිහිල් rest — ශ්‍රේෂ්ඨ ශිෂ්‍යයා!",
+  "සිනාසෙමින් විනාඩි 5ක් rest ශ්‍රේෂ්ඨ!",
+  "ශ්‍රේෂ්ඨ rest = ශ්‍රේෂ්ඨ ශිෂ්‍යයා = ශ්‍රේෂ්ඨ ශිෂ්‍යත්ව ජය!",
+  "ශිෂ්‍යත්ව ශූරයා rest ශ්‍රේෂ්ඨ — ඔබ rest ශ්‍රේෂ්ඨ!",
+  "විනාඩි 5ක් deep breath — ශ්‍රේෂ්ඨ ශිෂ්‍යයා!",
+  "සිනාසෙමින් ගෙවත්ත / ඇස් rest ශ්‍රේෂ්ඨ!",
+  "ශ්‍රේෂ්ඨ rest ශ්‍රේෂ්ඨ ශිෂ්‍යයා ශ්‍රේෂ්ඨ ජය!",
+  "ශිෂ්‍යත්ව ශූරයා ශ්‍රේෂ්ඨ rest ශ්‍රේෂ්ඨ ජය!",
+  "ශ්‍රේෂ්ඨ rest ශ්‍රේෂ්ඨ ශිෂ්‍යයා ශ්‍රේෂ්ඨ ජය!",
+  "ශිෂ්‍යත්ව ශූරයා ශ්‍රේෂ්ඨ rest ශ්‍රේෂ්ඨ ජය!",
+  "ශ්‍රේෂ්ඨ rest ශ්‍රේෂ්ඨ ශිෂ්‍යයා ශ්‍රේෂ්ඨ ජය!",
+  "ශිෂ්‍යත්ව ශූරයා ශ්‍රේෂ්ඨ rest ශ්‍රේෂ්ඨ ජය!",
+  "ශ්‍රේෂ්ඨ rest ශ්‍රේෂ්ඨ ශිෂ්‍යයා ශ්‍රේෂ්ඨ ජය!",
+  "ශිෂ්‍යත්ව ශූරයා ශ්‍රේෂ්ඨ rest ශ්‍රේෂ්ඨ ජය!"
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let lang            = 'si';
+let currentUser     = null;
+let currentSchool   = null;
+let currentProvince = null;
+let currentDistrict = null;
+let curFilter       = 'all';
+const pendingPhotos = {};
+
+// ============================================================
+// LANGUAGE
+// ============================================================
+function setLang(l) {
+  lang = l;
+  const t = T[l];
+  document.getElementById('lbl_back').textContent        = t.back;
+  document.getElementById('lbl_loginTitle').textContent  = t.loginTitle;
+  document.getElementById('lbl_loginSub').textContent    = t.loginSub;
+  document.getElementById('lbl_name').textContent        = t.name;
+  document.getElementById('lbl_school').textContent      = t.school;
+  document.getElementById('lbl_province').textContent    = t.province;
+  document.getElementById('lbl_district').textContent    = t.district;
+  document.getElementById('lbl_enter').textContent       = t.enter;
+  document.getElementById('fName').placeholder           = t.name.replace(/^.*? /,'');
+  document.getElementById('fSchool').placeholder         = t.school.replace(/^.*? /,'');
+
+  // Fill provinces
+  const ps = document.getElementById('fProvince');
+  ps.innerHTML = `<option value="">${t.selProv}</option>`;
+  t.provinces.forEach(p => { const o=document.createElement('option'); o.value=o.textContent=p; ps.appendChild(o); });
+  document.getElementById('fDistrict').innerHTML = `<option value="">${t.selDist}</option>`;
+
+  document.getElementById('langScreen').style.display  = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+function backToLang() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('langScreen').style.display  = 'flex';
+}
+
+function updateDistricts() {
+  const prov = document.getElementById('fProvince').value;
+  const sel  = document.getElementById('fDistrict');
+  const t    = T[lang];
+  sel.innerHTML = `<option value="">${t.selDist}</option>`;
+  (t.districts[prov]||[]).forEach(d => { const o=document.createElement('option'); o.value=o.textContent=d; sel.appendChild(o); });
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+function doLogin() {
+  const t        = T[lang];
+  const name     = document.getElementById('fName').value.trim();
+  const school   = document.getElementById('fSchool').value.trim();
+  const province = document.getElementById('fProvince').value;
+  const district = document.getElementById('fDistrict').value;
+  if (!name)     { toast(t.errName);  return; }
+  if (!school)   { toast(t.errSchool);return; }
+  if (!province) { toast(t.errProv);  return; }
+  if (!district) { toast(t.errDist);  return; }
+  currentUser=name; currentSchool=school; currentProvince=province; currentDistrict=district;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('userBadge').textContent='🎒 '+name+' | '+district;
+  document.getElementById('lbl_logout').textContent = t.logout;
+  document.getElementById('lbl_stDays').textContent = t.stDays;
+  document.getElementById('lbl_stDone').textContent = t.stDone;
+  document.getElementById('lbl_stPend').textContent = t.stPend;
+  document.getElementById('lbl_stAppr').textContent = t.stAppr;
+  // Build filter buttons
+  const fr = document.getElementById('filterRow');
+  fr.innerHTML = '';
+  [[t.fAll,'all'],[t.fPend,'pending'],[t.fSub,'submitted'],[t.fAppr,'approved'],[t.fRej,'rejected']].forEach(([lbl,val],i)=>{
+    const b=document.createElement('button');
+    b.className='filter-btn'+(i===0?' active':'');
+    b.textContent=lbl;
+    b.onclick=()=>filt(val,b);
+    fr.appendChild(b);
+  });
+  render(); updateStats();
+}
+
+function doLogout() {
+  currentUser=currentSchool=currentProvince=currentDistrict=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('langScreen').style.display='flex';
+  document.getElementById('fName').value='';
+  document.getElementById('fSchool').value='';
+  document.getElementById('fProvince').value='';
+  document.getElementById('fDistrict').innerHTML='<option>--</option>';
+}
+
+// ============================================================
+// STORE
+// ============================================================
+function storeKey()   { return 'smv5_'+lang+'_'+(currentUser||'')+'_'+(currentSchool||''); }
+function getStore()   { return JSON.parse(localStorage.getItem(storeKey())||'{}'); }
+function saveStore(s) { localStorage.setItem(storeKey(),JSON.stringify(s)); }
+function getDd(day)   { return getStore()['d'+day]||{status:'pending'}; }
+function setDd(day,d) { const s=getStore(); s['d'+day]={...(s['d'+day]||{}),...d}; saveStore(s); }
+
+// ============================================================
+// RENDER
+// ============================================================
+const PC = {
+  sinhala:{bg:'#F5F0FF',color:'#6B21A8',lbl:'සිංහල'},
+  math:   {bg:'#DBEAFE',color:'#2563EB',lbl:'ගණිතය'},
+  english:{bg:'#D1FAE5',color:'#059669',lbl:'English'},
+  tamil:  {bg:'#FDF2F8',color:'#9D174D',lbl:'Tamil'},
+  test:   {bg:'#FCE7F3',color:'#9D174D',lbl:'Test'},
+  revision:{bg:'#FEF3C7',color:'#92400E',lbl:'Revision'},
+  rest:   {bg:'#FDE68A',color:'#92400E',lbl:'Rest'}
+};
+
+function render() {
+  const t   = T[lang];
+  const box = document.getElementById('dayList');
+  box.innerHTML = '';
+  PLAN.forEach(d => {
+    const dd = getDd(d.day);
+    const st = d.rest ? 'rest' : (dd.status||'pending');
+    if (curFilter!=='all' && st!==curFilter) return;
+
+    const pills = (d.pills||[]).map(p=>{
+      const c=PC[p]||{bg:'#eee',color:'#333',lbl:p};
+      return `<span style="font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:50px;background:${c.bg};color:${c.color}">${c.lbl}</span>`;
+    }).join(' ');
+
+    const motiv = MOTIVATIONS[(d.day-1)%MOTIVATIONS.length];
+    const rtip  = REST_TIPS[(d.day-1)%REST_TIPS.length];
+    const SL    = {pending:t.pending,submitted:t.submitted,approved:t.approved,rejected:t.rejected,rest:t.rest};
+    const SC    = {pending:'sb-p',submitted:'sb-s',approved:'sb-a',rejected:'sb-r',rest:'sb-rest'};
+
+    let act = '';
+    if (d.rest) {
+      act = `<div style="font-size:.78rem;color:var(--purple);margin-top:6px;">${t.restMsg}</div>`;
+    } else if (st==='pending'||st==='rejected') {
+      const hp  = !!(pendingPhotos[d.day]||dd.photo);
+      const src = pendingPhotos[d.day]||dd.photo||'';
+      act = `<div class="dc-actions">
+        <button type="button" class="upload-label ${hp?'has-img':''}" id="ul${d.day}" ontouchstart="" onclick="triggerUpload(${d.day})">
+          <span class="ua-icon">${hp?'📸':'📷'}</span>
+          <span class="ua-text">${hp?t.hasPhoto:t.upload}</span>
+        </button>
+        ${hp?`<img class="photo-thumb" src="${src}" onclick="openLb(this.src)">`:''}
+        <button class="btn-submit" id="sb${d.day}" ${hp?'':'disabled'} onclick="submit(${d.day})">${t.send}</button>
+      </div>
+      ${st==='rejected'&&dd.teacherNote?`<div class="fb-box fb-r">🔴 ${dd.teacherNote}</div>`:''}`;
+    } else if (st==='submitted') {
+      act = `<div class="dc-actions">
+        <img class="photo-thumb" src="${dd.photo}" onclick="openLb(this.src)">
+        <div>
+          <div style="font-size:.78rem;color:#92400E;margin-bottom:4px;">${t.waiting}</div>
+          <span class="rsent ${dd.reportSent?'ok':'no'}">${dd.reportSent?t.reportOk+(dd.rt?' · '+dd.rt:''):t.reportNo}</span>
+          <div class="report-row">
+            <button class="btn-rwa" ontouchstart="" onclick="reSendWA(${d.day})">${t.waResend}</button>
+            <button class="btn-rem" ontouchstart="" onclick="reSendEM(${d.day})">${t.emResend}</button>
+          </div>
+        </div>
+      </div>`;
+    } else if (st==='approved') {
+      act = `<div class="dc-actions">
+        <img class="photo-thumb appr" src="${dd.photo}" onclick="openLb(this.src)">
+        <div style="font-size:.8rem;color:var(--green);">${t.approved_msg}</div>
+      </div>
+      ${dd.teacherNote?`<div class="fb-box fb-a">💬 ${dd.teacherNote}</div>`:''}`;
+    }
+
+    const el = document.createElement('div');
+    el.className = `day-card st-${st}`;
+    el.innerHTML = `
+      <div class="dc-top">
+        <div>
+          <div class="dc-day">${t.day} ${d.day} &nbsp; ${pills}</div>
+          <div class="dc-subject">${d.subject}</div>
+        </div>
+        <span class="status-badge ${SC[st]}">${SL[st]}</span>
+      </div>
+      <div class="motiv-box">💬 ${motiv}</div>
+      <div class="rest-box">☕ ${rtip}</div>
+      ${act}`;
+    box.appendChild(el);
+  });
+  if (!box.children.length)
+    box.innerHTML=`<div style="text-align:center;padding:32px;color:var(--gray-500)">${T[lang].fAll}</div>`;
+}
+
+// ============================================================
+// PHOTO
+// ============================================================
+function triggerUpload(day) {
+  // Create fresh hidden input each time — iOS cache fix
+  let inp = document.getElementById('fi'+day);
+  if (!inp) {
+    inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.id = 'fi'+day;
+    inp.style.display = 'none';
+    document.body.appendChild(inp);
+  }
+  inp.onchange = (e) => onPhoto(e, day);
+  inp.click();
+}
+
+
+function onPhoto(e,day) {
+  const file=e.target.files[0]; if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    pendingPhotos[day]=ev.target.result;
+    const ul=document.getElementById('ul'+day);
+    if(ul){ul.classList.add('has-img');ul.querySelector('.ua-text').textContent=T[lang].hasPhoto;}
+    const sb=document.getElementById('sb'+day); if(sb)sb.disabled=false;
+    const dc=ul?.closest('.day-card');
+    const th=dc?.querySelector('.photo-thumb');
+    if(th)th.src=ev.target.result;
+    else if(ul){const img=document.createElement('img');img.className='photo-thumb';img.src=ev.target.result;img.onclick=()=>openLb(img.src);ul.after(img);}
+  };
+  r.readAsDataURL(file);
+}
+function openLb(src){document.getElementById('lbImg').src=src;document.getElementById('lb').classList.add('show');}
+function closeLb(){document.getElementById('lb').classList.remove('show');}
+
+// ============================================================
+// SUBMIT + REPORT
+// ============================================================
+function submit(day) {
+  const t=T[lang];
+  const photo=pendingPhotos[day]||getDd(day).photo;
+  if(!photo){toast(t.noPhoto);return;}
+  setDd(day,{status:'submitted',photo,reportSent:false});
+  delete pendingPhotos[day];
+  const plan=PLAN.find(p=>p.day===day);
+  sendReport(day,plan);
+  render(); updateStats();
+}
+
+function buildMsg(day,plan) {
+  const t=T[lang];
+  const ts=new Date().toLocaleString('si-LK',{dateStyle:'medium',timeStyle:'short'});
+  return t.waMsg(currentUser,currentSchool,currentDistrict,currentProvince,day,plan?.subject||'-',ts);
+}
+
+function openWA(url) {
+  // Mobile-safe WhatsApp open — anchor click bypasses popup blocker
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+}
+
+function sendReport(day, plan) {
+  const t   = T[lang];
+  const msg = buildMsg(day, plan);
+  const ts  = new Date().toLocaleString('si-LK', {dateStyle:'medium', timeStyle:'short'});
+
+  // WhatsApp — anchor click (mobile safe, no popup block)
+  openWA('https://wa.me/' + TEACHER_WA + '?text=' + encodeURIComponent(msg));
+  toast(t.waOpen);
+
+  // Email — mailto link
+  const sub = encodeURIComponent('Scholarship — ' + currentUser + ' — Day ' + day);
+  const emA = document.createElement('a');
+  emA.href  = 'mailto:' + TEACHER_EMAIL + '?subject=' + sub + '&body=' + encodeURIComponent(msg);
+  document.body.appendChild(emA);
+  setTimeout(() => { emA.click(); if (emA.parentNode) emA.parentNode.removeChild(emA); }, 800);
+
+  setDd(day, {reportSent:true, rt:ts});
+}
+
+function reSendWA(day) {
+  const plan = PLAN.find(p => p.day === day);
+  openWA('https://wa.me/' + TEACHER_WA + '?text=' + encodeURIComponent(buildMsg(day, plan)));
+  toast(T[lang].waOpen);
+}
+
+function reSendEM(day) {
+  const plan = PLAN.find(p => p.day === day);
+  const sub  = encodeURIComponent('Scholarship — ' + currentUser + ' — Day ' + day);
+  const a    = document.createElement('a');
+  a.href     = 'mailto:' + TEACHER_EMAIL + '?subject=' + sub + '&body=' + encodeURIComponent(buildMsg(day, plan));
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+  toast(T[lang].emOpen);
+}
+
+// ============================================================
+// PHOTO ALBUM PDF
+// ============================================================
+function openAlbum() {
+  const t = T[lang];
+  // Collect all days that have photos
+  const days = [];
+  PLAN.forEach(d => {
+    if (d.rest) return;
+    const dd = getDd(d.day);
+    if (dd.photo) days.push({day:d.day, subject:d.subject, photo:dd.photo, status:dd.status||'pending', pills:d.pills||[]});
+  });
+
+  const total = days.length;
+  const approved = days.filter(d=>d.status==='approved').length;
+  const now = new Date().toLocaleDateString('si-LK',{year:'numeric',month:'long',day:'numeric'});
+
+  // Status label per lang
+  const stLbl = {pending:t.pending, submitted:t.submitted, approved:t.approved, rejected:t.rejected};
+  const stColor = {pending:'#6B7280', submitted:'#92400E', approved:'#059669', rejected:'#DC2626'};
+
+  // Build photo cards HTML
+  let cardsHTML = '';
+  if (days.length === 0) {
+    cardsHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:#888;font-size:1rem;">
+      ${lang==='si'?'ඡායාරූප නොමැත — photo upload කරන්න':lang==='en'?'No photos yet — upload photos first':'புகைப்படங்கள் இல்லை — பதிவேற்றவும்'}
+    </div>`;
+  } else {
+    days.forEach(d => {
+      const pillLabels = d.pills.map(p => {
+        const map = {sinhala:'සිංහල',math:'ගණිතය',english:'English',tamil:'Tamil',test:'Test',revision:'Revision',rest:'Rest'};
+        return map[p]||p;
+      }).join(' · ');
+      const sc = stColor[d.status]||'#6B7280';
+      const sl = stLbl[d.status]||d.status;
+      cardsHTML += `
+        <div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 3px 12px rgba(107,33,168,.12);break-inside:avoid;page-break-inside:avoid;">
+          <div style="position:relative;">
+            <img src="${d.photo}" style="width:100%;height:160px;object-fit:cover;display:block;">
+            <div style="position:absolute;top:8px;right:8px;background:${sc};color:#fff;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:50px;">${sl}</div>
+            <div style="position:absolute;top:8px;left:8px;background:rgba(107,33,168,.85);color:#fff;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:50px;">${lang==='si'?'දිනය':lang==='en'?'Day':'நாள்'} ${d.day}</div>
+          </div>
+          <div style="padding:10px 12px 12px;">
+            <div style="font-size:.72rem;color:#9333EA;font-weight:600;margin-bottom:3px;">${pillLabels}</div>
+            <div style="font-size:.82rem;font-weight:700;color:#111;line-height:1.4;">${d.subject}</div>
+          </div>
+        </div>`;
+    });
+  }
+
+  const titleMap = {si:'ශිෂ්‍යත්ව ගෙදර වැඩ ඡායාරූප ඇල්බමය', en:'Scholarship Homework Photo Album', ta:'உதவித்தொகை வீட்டுப்பாடம் புகைப்பட ஆல்பம்'};
+  const subMap   = {si:`සිසුවා: ${currentUser} | පාසල: ${currentSchool} | ${currentDistrict}, ${currentProvince}`,
+                    en:`Student: ${currentUser} | School: ${currentSchool} | ${currentDistrict}, ${currentProvince}`,
+                    ta:`மாணவர்: ${currentUser} | பள்ளி: ${currentSchool} | ${currentDistrict}, ${currentProvince}`};
+  const photoCountMap = {si:`ඡායාරූප: ${total} | අනුමත: ${approved} | දිනය: ${now}`,
+                          en:`Photos: ${total} | Approved: ${approved} | Date: ${now}`,
+                          ta:`புகைப்படங்கள்: ${total} | அனுமதி: ${approved} | தேதி: ${now}`};
+  const printMap = {si:'🖨️ PDF ලෙස Save කරන්න', en:'🖨️ Save as PDF', ta:'🖨️ PDF ஆக சேமி'};
+  const closeMap = {si:'✕ වසන්න', en:'✕ Close', ta:'✕ மூடு'};
+
+  const albumHTML = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Album — ${currentUser}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700;900&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Noto Sans','Noto Sans Sinhala','Noto Sans Tamil',sans-serif;background:#F5F0FF;padding:0;}
+  .no-print{position:fixed;top:16px;right:16px;display:flex;gap:8px;z-index:100;}
+  .btn-print{background:linear-gradient(135deg,#4C1D95,#9333EA);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;}
+  .btn-close{background:#fff;border:2px solid #E5E7EB;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:.9rem;cursor:pointer;color:#374151;}
+  .cover{background:linear-gradient(135deg,#4C1D95 0%,#6B21A8 50%,#9333EA 100%);color:#fff;padding:48px 32px 40px;text-align:center;position:relative;overflow:hidden;}
+  .cover::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4z'/%3E%3C/g%3E%3C/svg%3E");}
+  .cover-logo{font-size:2.2rem;font-weight:900;letter-spacing:3px;position:relative;text-shadow:0 2px 8px rgba(0,0,0,.3);}
+  .cover-sub{font-size:.72rem;font-style:italic;opacity:.8;margin-top:4px;position:relative;}
+  .cover-divider{width:60px;height:3px;background:rgba(255,255,255,.4);border-radius:2px;margin:18px auto;position:relative;}
+  .cover-title{font-size:1.5rem;font-weight:900;position:relative;line-height:1.3;}
+  .cover-info{font-size:.82rem;opacity:.88;margin-top:10px;position:relative;line-height:1.8;}
+  .cover-stats{display:flex;justify-content:center;gap:24px;margin-top:22px;position:relative;}
+  .cover-stat{background:rgba(255,255,255,.15);border-radius:12px;padding:12px 20px;text-align:center;}
+  .cover-stat .n{font-size:1.8rem;font-weight:900;}
+  .cover-stat .l{font-size:.65rem;opacity:.85;margin-top:2px;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:24px;}
+  .footer-band{background:linear-gradient(135deg,#4C1D95,#6B21A8);color:rgba(255,255,255,.8);text-align:center;padding:12px;font-size:.7rem;margin-top:8px;}
+  @media print{
+    .no-print{display:none!important;}
+    body{background:#fff;}
+    .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .grid{grid-template-columns:repeat(3,1fr);}
+  }
+  @page{margin:10mm;size:A4;}
+</style>
+</head>
+<body>
+<div class="no-print">
+  <button class="btn-close" onclick="window.close()">${closeMap[lang]}</button>
+  <button class="btn-print" onclick="window.print()">${printMap[lang]}</button>
+</div>
+
+<div class="cover">
+  <div class="cover-logo">School Master</div>
+  <div class="cover-sub"><em>A good SCHOOL Is built by a dedicated MASTER who inspires every child to learn with joy....</em></div>
+  <div class="cover-divider"></div>
+  <div class="cover-title">📕 ${titleMap[lang]}</div>
+  <div class="cover-info">${subMap[lang]}</div>
+  <div class="cover-info">${photoCountMap[lang]}</div>
+  <div class="cover-stats">
+    <div class="cover-stat"><div class="n">${total}</div><div class="l">${lang==='si'?'ඡායාරූප':lang==='en'?'Photos':'புகைப்படங்கள்'}</div></div>
+    <div class="cover-stat"><div class="n">${approved}</div><div class="l">${lang==='si'?'අනුමත':lang==='en'?'Approved':'அனுமதி'}</div></div>
+    <div class="cover-stat"><div class="n">50</div><div class="l">${lang==='si'?'දින':lang==='en'?'Days':'நாட்கள்'}</div></div>
+  </div>
+</div>
+
+<div class="grid">${cardsHTML}</div>
+
+<div class="footer-band">All rights reserved by Ranjith Rajapakshe (School Master) 071 7 375 375 | schoolmaster.lk</div>
+</body>
+</html>`;
+
+  const win = window.open('','_blank','width=900,height=700');
+  win.document.write(albumHTML);
+  win.document.close();
+}
+
+
+function updateStats(){
+  let done=0,pend=0,appr=0;
+  PLAN.forEach(d=>{
+    if(d.rest)return;
+    const s=getDd(d.day).status||'pending';
+    if(s==='submitted'||s==='approved')done++;
+    if(s==='submitted')pend++;
+    if(s==='approved')appr++;
+  });
+  document.getElementById('stDone').textContent=done;
+  document.getElementById('stPend').textContent=pend;
+  document.getElementById('stAppr').textContent=appr;
+}
+
+function filt(f,btn){
+  curFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+let tt;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
